@@ -9,7 +9,7 @@ This is the second version of my first-year project on residential microgrids. V
 
 ## Scope of this version
 - [x] Load and clean the Ausgrid solar home dataset
-- [ ] Naive baselines (persistence, previous day, previous week, average per time slot)
+- [x] Naive baselines (persistence, previous day, previous week, average per time slot)
 - [ ] Ridge and XGBoost models
 - [ ] Walk-forward validation
 - [ ] Several households, not only client 13
