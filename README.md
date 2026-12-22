@@ -1,18 +1,26 @@
 # Microgrid load forecasting
 
-This is the second version of my first-year project on residential microgrids. Version 1 was focused on battery management, with a forecasting model on the side. Here, the focus is on forecasting itself: a household load forecasting study with a proper validation protocol, extended from one household to several.
+This is the second version of my first-year project on residential microgrids. Version 1 focused on battery management, with a forecasting model on the side. Here, the focus is on forecasting itself: a household load forecasting study with a proper validation protocol, to be extended from one household to several.
 
 ## Limits of version 1
 - No naive baseline to compare the models against
-- A single train/test split
+- A single train/validation/test split
 - A single household
 
 ## Scope of this version
-- [ ] Load and clean the Ausgrid solar home dataset
+- [x] Load and clean the Ausgrid solar home dataset
 - [ ] Naive baselines (persistence, previous day, previous week, average per time slot)
 - [ ] Ridge and XGBoost models
 - [ ] Walk-forward validation
 - [ ] Several households, not only client 13
 - [ ] Confidence interval on the gain over the baseline (bootstrap)
+
+## Protocol
+- **Target:** general consumption (GC) of client 13, in kWh per half-hour, forecast 30 minutes ahead
+- **Data:** July 2011 to June 2013 (2 years, 35,088 half-hours)
+- **Validation:** walk-forward with 4 consecutive test blocks of 3 months. For each block, models are trained only on data that comes before it
+- **Metrics:** MAE and RMSE, both in kWh
+
+**Hypothesis (written before running the baselines):** the version 1 XGBoost beats every naive baseline. Best baseline expected: persistence, because household consumption over the next 30 minutes should depend mostly on what is running right now.
 
 Status: in progress.
