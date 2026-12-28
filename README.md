@@ -10,8 +10,8 @@ This is the second version of my first-year project on residential microgrids. V
 ## Scope of this version
 - [x] Load and clean the Ausgrid solar home dataset
 - [x] Naive baselines (persistence, previous day, previous week, average per time slot)
-- [ x] Ridge and XGBoost models
-- [ ] Walk-forward validation
+- [x] Ridge and XGBoost models
+- [x] Walk-forward validation
 - [ ] Several households, not only client 13
 - [ ] Confidence interval on the gain over the baseline (bootstrap)
 
@@ -24,5 +24,7 @@ This is the second version of my first-year project on residential microgrids. V
 **Hypothesis (written before running the baselines):** the version 1 XGBoost beats every naive baseline. Best baseline expected: persistence, because household consumption over the next 30 minutes should depend mostly on what is running right now.
 
 **First result (single test period):** persistence is the best baseline, as expected. The version 1 XGBoost does not beat it on MAE (0.118 vs 0.117), only on RMSE (0.223 vs 0.248). Training XGBoost on absolute error lowers the MAE to 0.111. Walk-forward validation will tell whether this holds over time.
+
+**Final result (walk-forward, 4 blocks):** XGBoost trained on absolute error lowers the MAE by about 4% compared with persistence (95% interval on the gain: 0.002 to 0.006 kWh), but loses on the winter block. With the default squared-error objective, as in version 1, XGBoost does not beat persistence on overall MAE, so the initial hypothesis is rejected.
 
 Status: in progress.
