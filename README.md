@@ -1,34 +1,51 @@
 # Microgrid load forecasting
 
-This is the second version of my first-year project on residential microgrids. Version 1 focused on battery management, with a forecasting model on the side. Here, the focus is on forecasting itself: a household load forecasting study with a proper validation protocol, to be extended from one household to several.
+Can a machine learning model really beat a naive forecast of household electricity consumption, 30 minutes ahead?
 
-## Limits of version 1
-- No naive baseline to compare the models against
-- A single train/validation/test split
-- A single household
+This is the second version of my first-year project on residential microgrids. Version 1 focused on battery management, with a forecasting model on the side. It had no naive baseline, a single train/validation/test split and a single household. This version fixes these three points.
 
-## Scope of this version
-- [x] Load and clean the Ausgrid solar home dataset
-- [x] Naive baselines (persistence, previous day, previous week, average per time slot)
-- [x] Ridge and XGBoost models
-- [x] Walk-forward validation
-- [ ] Several households, not only client 13
-- [ ] Confidence interval on the gain over the baseline (bootstrap)
+## Key results
+- **A simple baseline is hard to beat.** On the version 1 test period, the version 1 XGBoost does not beat persistence ("same value as 30 minutes ago") on MAE: 0.118 vs 0.117 kWh.
+- **The training objective matters.** Trained on absolute error instead of squared error, XGBoost lowers the MAE by about 4% on client 13 (95% bootstrap interval on the gain: 0.002 to 0.006 kWh).
+- **It holds on other households.** With the same settings, it beats persistence on 10 randomly drawn households out of 10 (median MAE gain: 9.5%, from 1.4% to 17.3%).
+
+## Data
+[Ausgrid](https://www.ausgrid.com.au) solar home electricity data: 300 Australian households, half-hourly values in kWh. This project uses general consumption (GC) from July 2011 to June 2013. The data is not included in this repository.
 
 ## Protocol
-- **Target:** general consumption (GC) of client 13, in kWh per half-hour, forecast 30 minutes ahead
-- **Data:** July 2011 to June 2013 (2 years, 35,088 half-hours)
-- **Validation:** walk-forward with 4 consecutive test blocks of 3 months. For each block, models are trained only on data that comes before it
-- **Metrics:** MAE and RMSE, both in kWh
+- **Validation:** walk-forward with 4 consecutive test blocks of 3 months. Models are trained only on data that comes before each block
+- **Baselines:** persistence, previous day, previous week, average per time slot
+- **Models:** Ridge, XGBoost (squared error), XGBoost (absolute error)
+- **Features:** lags (30 minutes, 1 day, 1 week), mean of the last 24 hours, calendar variables
+- **Confidence interval:** bootstrap on whole weeks, because neighbouring errors are correlated
+- **Other households:** 10 customers drawn at random (seed 42) among those with complete data, client 13 excluded, with no tuning per household
 
-**Hypothesis (written before running the baselines):** the version 1 XGBoost beats every naive baseline. Best baseline expected: persistence, because household consumption over the next 30 minutes should depend mostly on what is running right now.
+## Results on client 13
+| Model | MAE (kWh) | RMSE (kWh) |
+|---|---|---|
+| Persistence | 0.101 | 0.230 |
+| Ridge | 0.109 | **0.214** |
+| XGBoost, squared error | 0.112 | 0.217 |
+| XGBoost, absolute error | **0.097** | 0.216 |
 
-**First result (single test period):** persistence is the best baseline, as expected. The version 1 XGBoost does not beat it on MAE (0.118 vs 0.117), only on RMSE (0.223 vs 0.248). Training XGBoost on absolute error lowers the MAE to 0.111. Walk-forward validation will tell whether this holds over time.
+XGBoost trained on absolute error has a higher MAE than persistence on the winter block (July to September 2012).
 
-**Final result (walk-forward, 4 blocks):** XGBoost trained on absolute error lowers the MAE by about 4% compared with persistence (95% interval on the gain: 0.002 to 0.006 kWh), but loses on the winter block. With the default squared-error objective, as in version 1, XGBoost does not beat persistence on overall MAE, so the initial hypothesis is rejected.
+## Hypotheses written before running
+| Hypothesis | Outcome |
+|---|---|
+| Persistence is the best baseline | Confirmed |
+| The version 1 XGBoost beats every naive baseline | Rejected on MAE |
+| XGBoost (absolute error) beats persistence on 6 households out of 10 | 10 out of 10 |
 
-- **Other households:** 10 customers drawn at random (seed 42) among those with complete GC data over the two years, client 13 excluded. Same features, same settings, same 4 test blocks, no tuning per household
+## Limits
+- The absolute-error objective was chosen after looking at a period that overlaps the last test block of client 13
+- No confidence interval per household
+- Only one horizon (30 minutes), and point forecasts only
 
-**Second hypothesis (written before running):** XGBoost trained on absolute error beats persistence on MAE for 6 households out of 10.
+## Future work
+Probabilistic forecasts, solar production forecasting, and measuring the effect of better forecasts on battery management.
 
-Status: in progress.
+## Run it
+1. `pip install -r requirements.txt`
+2. Put the 2011-2012 and 2012-2013 Ausgrid CSV files in `data/`
+3. Run the notebooks in order, from 01 to 05
