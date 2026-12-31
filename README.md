@@ -27,4 +27,8 @@ This is the second version of my first-year project on residential microgrids. V
 
 **Final result (walk-forward, 4 blocks):** XGBoost trained on absolute error lowers the MAE by about 4% compared with persistence (95% interval on the gain: 0.002 to 0.006 kWh), but loses on the winter block. With the default squared-error objective, as in version 1, XGBoost does not beat persistence on overall MAE, so the initial hypothesis is rejected.
 
+- **Other households:** 10 customers drawn at random (seed 42) among those with complete GC data over the two years, client 13 excluded. Same features, same settings, same 4 test blocks, no tuning per household
+
+**Second hypothesis (written before running):** XGBoost trained on absolute error beats persistence on MAE for 6 households out of 10.
+
 Status: in progress.
